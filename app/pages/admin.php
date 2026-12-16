@@ -47,7 +47,9 @@ table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{padding:8px;bor
 <p class="muted"><?= e(App::$site['domain']) ?> · <?php if ($in): ?><a href="/yonetim?cikis=1">Çıkış</a><?php endif; ?></p>
 <?php if ($msg): ?><div class="notice <?= str_contains($msg, 'eklendi') || str_contains($msg, 'silindi') ? 'ok' : 'err' ?>"><?= e($msg) ?></div><?php endif; ?>
 <?php if (!$in): ?>
-  <?php if ($pass === ''): ?><div class="notice err">Şifre tanımlı değil: config/local.php içine 'admin_password' ekleyin.</div><?php endif; ?>
+  <?php if ($pass === ''): ?><div class="notice err">Şifre tanımlı değil. <?= is_file(App::localFile())
+    ? "Dosya okundu ama içinde 'admin_password' yok veya boş: "
+    : 'Ayar dosyası bulunamadı. Şu adla oluşturun: ' ?><code><?= e(App::localFile()) ?></code></div><?php endif; ?>
   <form method="post" class="f"><input type="hidden" name="csrf" value="<?= e($_SESSION['csrf']) ?>">
     <label>Şifre</label><input type="password" name="password" autofocus><span></span><button class="btn" name="login" value="1">Giriş</button></form>
 <?php else: ?>

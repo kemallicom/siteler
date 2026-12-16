@@ -19,9 +19,16 @@ final class App
     public static array $local = [];
     public static string $path = '/';
 
+    public static function localFile(): string { return ROOT . '/config/local.php'; }
+
     public static function run(): void
     {
-        self::$local = is_file(ROOT . '/config/local.php') ? require ROOT . '/config/local.php' : [];
+        $lf = self::localFile();
+        if (is_file($lf)) {
+            if (function_exists('opcache_invalidate')) @opcache_invalidate($lf, true); // yeni düzenleme hemen geçerli olsun
+            $r = require $lf;
+            self::$local = is_array($r) ? $r : [];
+        }
         self::$site  = self::loadSite();
 
         $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
