@@ -16,15 +16,14 @@ belge kökünü `licom-sites/public` klasörüne yönlendirmek.
 Tarayıcıda http://localhost:8000
 
 ## Yayına alma (cPanel Git)
-1. Kod GitHub'da özel (private) depoda durur (kemallicom/siteler).
-2. cPanel > Git Version Control > Create > "Clone a Repository" ile depo
-   `/home/KULLANICI/repositories/siteler` klasörüne klonlanır (SSH deploy key gerekir).
-3. `.cpanel.yml` uygulamayı `~/licom-sites` klasörüne, `public/` içeriğini ise alan adının
-   belge köküne (`WEBDIR`, varsayılan `~/public_html`) kopyalar. Belge kökü farklıysa `WEBDIR` satırını değiştirin.
-4. Sunucuda `~/licom-sites/config/local.example.php` dosyasını `local.php` olarak kopyalayıp düzenleyin
-   (yönetim şifresi, form e-posta adresi). Bu dosya Git'e girmez, dağıtım üzerine yazmaz.
-5. Git Version Control > Manage > Pull or Deploy > "Update from Remote", sonra "Deploy HEAD Commit".
-6. `data/` (cron ile güncellenen ürünler) ve `storage/` (videolar, form kayıtları) dağıtımda korunur.
+- Depo cPanel'de `/home/xeroxkir/licom-sites` klasörüne klonlanır (yalnızca kaynak; site buradan çalışmaz).
+- Git Version Control > Manage > Pull or Deploy > "Update from Remote", sonra "Deploy HEAD Commit".
+- Deploy, `tools/deploy.sh` betiğini çalıştırır:
+  - uygulama -> `/home/xeroxkir/licom-app` (web'e açık değil, cron buradan çalışır)
+  - `public/` içeriği -> `/home/xeroxkir/xeroxtoneri.com.tr` (alan adının belge kökü). public_html'e dokunmaz.
+  - İlk dağıtımda o klasördeki eski dosyalar `/home/xeroxkir/yedek/` altına taşınır (.well-known ve cgi-bin kalır).
+  - `data/` (cron ürün verisi) ve `storage/` (videolar, form kayıtları) korunur.
+- Gizli ayarlar: `/home/xeroxkir/licom-app/config/local.php` (local.example.php'den kopyalanır, Git'e girmez).
 
 ## Ürünler (licomprint.com.tr'den)
     php tools/import.php xeroxtoneri.com.tr urunler.xlsx      # Qukasoft Excel dışa aktarımı
@@ -38,4 +37,4 @@ Tarayıcıda http://localhost:8000
   bir modele (örn. VersaLink B7030) veya bir kategoriye atayın. Şifre: config/local.php > admin_password.
 - Kod uyuşmazlıkları `data/sites/<site>/uyarilar.txt` dosyasına yazılır.
 - Canlı XML gelince cPanel > Cron İşleri'ne günlük komut eklenir:
-  `/usr/local/bin/php /home/KULLANICI/licom-sites/tools/import.php xeroxtoneri.com.tr https://www.licomprint.com.tr/gmerchant.xml`
+  `/usr/local/bin/php /home/xeroxkir/licom-app/tools/import.php xeroxtoneri.com.tr https://www.licomprint.com.tr/gmerchant.xml`
