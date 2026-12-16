@@ -19,10 +19,12 @@ final class Importer
         $descs    = is_file($descFile) ? (json_decode((string)file_get_contents($descFile), true) ?: []) : [];
 
         // Kodu farklı gelen ürünleri (örn. Google Merchant'ta sayısal id) URL veya adla eşleştirmek için
-        $byUrl = $byName = [];
+        $byUrl = $byName = $byBarcode = [];
         foreach ($existing as $c => $p) {
-            if (!empty($p['shop_url'])) $byUrl[self::normUrl($p['shop_url'])] = $c;
-            $byName[mb_strtolower($p['name'])] = $c;
+            if (!empty($p['shop_url'])) $byUrl[self::normUrl($p['shop_url'])] = (string)$c;
+            $byName[mb_strtolower($p['name'])] = (string)$c;
+            $bc = preg_replace('/\D/', '', (string)($p['barcode'] ?? ''));
+            if (strlen($bc) >= 8) $byBarcode[$bc] = (string)$c;
         }
 
         $filter = $site['product_filter'];
@@ -39,7 +41,9 @@ final class Importer
             // Ürün adındaki parça numarası esas alınır (licomprint'te bazı stok kodları hatalı/çift)
             if (preg_match('/\b(\d{3}[A-Z]\d{5})\b/i', $name, $mm)) $code = strtoupper($mm[1]);
             elseif (isset($existing[$feedCode])) $code = $feedCode;
-            else $code = $byUrl[self::normUrl($shopUrl)] ?? $byName[mb_strtolower($name)] ?? $feedCode;
+            else $code = $byUrl[self::normUrl($shopUrl)] ?? $byName[mb_strtolower($name)]
+                ?? $byBarcode[preg_replace('/\D/', '', $feedCode)] ?? $byBarcode[preg_replace('/\D/', '', (string)($r['GTIN'] ?? ''))] ?? $feedCode;
+            $code = (string)$code;
             if ($code !== $feedCode && !isset($r['FEEDID'])) $warn[] = "Stok kodu farklı: licomprint '$feedCode', ürün adında '$code' -> $name";
             if (isset($seen[$code])) { $warn[] = "Aynı kod iki kez: $code -> $name"; $code .= '-' . substr(md5($name), 0, 4); }
 
