@@ -24,7 +24,7 @@ $qs = fn($p) => '?' . http_build_query(array_filter(['q' => $q, 's' => $p > 1 ? 
     <p class="muted"><?= $total ?> ürün<?= $q !== '' ? ' · “' . e($q) . '” araması' : '' ?></p>
     <div class="plist">
       <?php foreach ($list as $p): ?>
-        <a class="pitem" href="/urun/<?= e($p['slug']) ?>">
+        <a class="pitem" href="/urun/<?= e($p['slug']) ?>" title="<?= e($p['name']) ?>">
           <?php require __DIR__ . '/_thumb.php'; ?>
           <span class="pcode"><?= e($p['code']) ?></span>
           <span class="pname"><?= e($p['name']) ?></span>

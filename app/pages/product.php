@@ -28,8 +28,8 @@ $canon = 'https://' . $site['domain'] . '/urun/' . $p['slug'];
       </table>
       <div class="order">
         <h2>Online Sipariş Ver</h2>
-        <a class="order-link" href="<?= e($shop) ?>" target="_blank"><?= e($p['on_shop'] ? $p['name'] : 'licomprint.com.tr') ?></a>
-        <a class="btn" href="<?= e($shop) ?>" target="_blank">Satın Al ↗</a>
+        <a class="order-link" href="<?= e($shop) ?>" target="_blank" title="<?= e($p['name']) ?>"><?= e($p['on_shop'] ? $p['name'] : 'licomprint.com.tr') ?></a>
+        <a class="btn" href="<?= e($shop) ?>" target="_blank" title="<?= e($p['name']) ?>">Satın Al ↗</a>
       </div>
     </div>
   </div>
@@ -57,7 +57,7 @@ $canon = 'https://' . $site['domain'] . '/urun/' . $p['slug'];
     <h2>Aynı cihazlar için diğer ürünler</h2>
     <div class="plist">
       <?php foreach ($rel as $p): ?>
-        <a class="pitem" href="/urun/<?= e($p['slug']) ?>"><?php require __DIR__ . '/_thumb.php'; ?><span class="pcode"><?= e($p['code']) ?></span><span class="pname"><?= e($p['name']) ?></span></a>
+        <a class="pitem" href="/urun/<?= e($p['slug']) ?>" title="<?= e($p['name']) ?>"><?php require __DIR__ . '/_thumb.php'; ?><span class="pcode"><?= e($p['code']) ?></span><span class="pname"><?= e($p['name']) ?></span></a>
       <?php endforeach; ?>
     </div>
   <?php endif; ?>
