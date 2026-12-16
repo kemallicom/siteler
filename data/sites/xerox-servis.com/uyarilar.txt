@@ -1,0 +1,4 @@
+Aynı kod iki kez: 604K62232 -> Xerox 604K62232 Fuser 220V HS (AYNI ÜRÜN 604K62231 )
+Stok kodu farklı: licomprint '006R01829', ürün adında '006R01830' -> Xerox 006R01830 Kırmızı Toner Versalink C7120 C7125 C7130
+Stok kodu farklı: licomprint '106R01524', ürün adında '106R01523' -> Xerox 106R01523 Yüksek Kapasiteli Mavi Toner Phaser 6700
+Stok kodu farklı: licomprint '006R04396', ürün adında '006R04397' -> Xerox 006R04397 Yüksek Kapasiteli Kırmızı Toner C230/C235

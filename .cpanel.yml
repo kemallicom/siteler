@@ -1,0 +1,20 @@
+# cPanel > Git Version Control > "Deploy HEAD Commit" ile çalışır.
+#
+# APPDIR : uygulamanın kopyalandığı klasör (web'e açık değil).
+# WEBDIR : xeroxtoneri.com.tr alan adının belge kökü (Document Root).
+#          cPanel > Alan Adları (Domains) sayfasında görünen klasörü yazın.
+#          Bu klasöre yalnızca public/ içeriği (index.php, .htaccess, assets) kopyalanır.
+#
+# Gizli bilgiler (yönetim şifresi, e-posta adresi) sunucudaki
+# $HOME/licom-sites/config/local.php dosyasındadır; Git'te yoktur ve
+# dağıtım bu dosyaya dokunmaz. Cron ile güncellenen ürün verisi (data/)
+# ve yönetimden girilen videolar (storage/) da üzerine yazılmaz.
+---
+deployment:
+  tasks:
+    - export APPDIR=$HOME/licom-sites
+    - export WEBDIR=$HOME/public_html
+    - /bin/mkdir -p $APPDIR/storage $APPDIR/data $WEBDIR
+    - /bin/cp -R app config public tools README.md $APPDIR/
+    - /bin/cp -Rn data/. $APPDIR/data/
+    - /bin/cp -R public/. $WEBDIR/
