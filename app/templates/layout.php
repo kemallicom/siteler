@@ -18,6 +18,9 @@ $wa = 'https://wa.me/' . $site['whatsapp'] . '?text=' . rawurlencode('Merhaba, s
 <meta property="og:url" content="<?= e($canonical) ?>">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="tr_TR">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/css/style.css?v=2">
 <style>:root{--brand:<?= e($site['color']) ?>}</style>
 <script type="application/ld+json"><?= json_encode([

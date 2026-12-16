@@ -40,18 +40,35 @@ final class Store
         'meta_description' => ['Google açıklaması (en fazla 155 karakter)', 2],
         'hero.title'       => ['Ana sayfa başlığı', 1],
         'hero.text'        => ['Ana sayfa giriş yazısı', 3],
-        'about_text'       => ['Hakkımızda yazısı (paragrafları boş satırla ayırın)', 8],
         'services'         => ['Hizmetler (her satır: Başlık | Açıklama)', 8],
         'faq'              => ['Sık sorulan sorular (her satır: Soru | Cevap)', 8],
     ];
+
+    /** Hakkımızda sekmesi */
+    public const ABOUT = [
+        'about_title'        => ['Sayfa başlığı', 1],
+        'about_text'         => ['Yazı (paragrafları boş satırla ayırın, **kalın**, web adresleri otomatik link olur)', 10],
+        'about_brands_title' => ['Kartların başlığı', 1],
+        'sister_sites'       => ['Kartlar (her satır: Başlık | Açıklama | https://adres)', 8],
+    ];
+
+    public static function fields(): array { return self::TEXTS + self::ABOUT; }
 
     /** Kayıtlı metinleri site ayarına uygular. */
     public static function applyTexts(array $site): array
     {
         foreach (self::get('metinler') as $key => $val) {
-            if (!is_string($val) || trim($val) === '' || !isset(self::TEXTS[$key])) continue;
+            if (!is_string($val) || trim($val) === '' || !isset(self::fields()[$key])) continue;
             $val = trim($val);
-            if ($key === 'services' || $key === 'faq') {
+            if ($key === 'sister_sites') {
+                $list = [];
+                foreach (preg_split('/\R/u', $val) as $line) {
+                    $parts = array_map('trim', explode('|', $line));
+                    if ($parts[0] === '') continue;
+                    $list[] = ['title' => $parts[0], 'text' => $parts[1] ?? '', 'url' => $parts[2] ?? ''];
+                }
+                $site[$key] = $list;
+            } elseif ($key === 'services' || $key === 'faq') {
                 $old = $site[$key] ?? [];
                 $list = [];
                 foreach (preg_split('/\R/u', $val) as $i => $line) {
@@ -84,8 +101,23 @@ final class Store
     {
         if ($key === 'services') return implode("\n", array_map(fn($s) => $s['title'] . ' | ' . $s['text'], $siteDefaults['services'] ?? []));
         if ($key === 'faq') return implode("\n", array_map(fn($f) => $f['q'] . ' | ' . $f['a'], $siteDefaults['faq'] ?? []));
-        if ($key === 'about_text') return ($siteDefaults['company'] ?? '') . " olarak Xerox yetkili servis ve satış bayisi, Kodak doküman tarayıcı yetkili servis ve satış bayisi, Canon yazıcı ve toner kurumsal bayisi ve Brother etiket makinesi ve şerit satış bayisi olarak hizmet veriyoruz.\n\nÜrün satışlarımızı online mağazamız licomprint.com.tr üzerinden yapıyoruz.";
+        if ($key === 'about_title') return 'Hakkımızda';
+        if ($key === 'about_brands_title') return 'Diğer markalarımız';
+        if ($key === 'sister_sites') return implode("\n", array_map(fn($x) => $x['title'] . ' | ' . $x['text'] . ' | ' . $x['url'], $siteDefaults['sister_sites'] ?? []));
+        if ($key === 'about_text') return ($siteDefaults['company'] ?? '') . " olarak **Xerox yetkili servis ve satış bayisi**, **Kodak doküman tarayıcı yetkili servis ve satış bayisi**, **Canon yazıcı ve toner kurumsal bayisi** ve **Brother etiket makinesi ve şerit satış bayisi** olarak hizmet veriyoruz.\n\nÜrün satışlarımızı online mağazamız licomprint.com.tr üzerinden yapıyoruz.";
         if (str_contains($key, '.')) { [$a, $b] = explode('.', $key, 2); return (string)($siteDefaults[$a][$b] ?? ''); }
         return (string)($siteDefaults[$key] ?? '');
+    }
+
+    /** Panel yazısını güvenli HTML'e çevirir: **kalın**, web adresleri link, satır sonları korunur. */
+    public static function format(string $text): string
+    {
+        $h = e(trim($text));
+        $h = preg_replace('/\*\*(.+?)\*\*/u', '<strong>$1</strong>', $h);
+        $h = preg_replace_callback('#\b((?:https?://)?(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com\.tr|com|net|org|tr)(?:/[^\s<]*)?)#iu', function ($m) {
+            $url = preg_match('#^https?://#i', $m[1]) ? $m[1] : 'https://' . $m[1];
+            return '<a href="' . $url . '" target="_blank" rel="noopener">' . $m[1] . '</a>';
+        }, $h);
+        return nl2br($h);
     }
 }

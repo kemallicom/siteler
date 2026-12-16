@@ -103,14 +103,16 @@ if ($in && $post) {
         }
         // --- Sayfa yazıları ---
         if (isset($_POST['save_texts'])) {
-            $t = [];
-            foreach (array_keys(Store::TEXTS) as $k) {
+            $t = Store::get('metinler');
+            foreach (array_keys($_POST['t'] ?? []) as $k) {
+                if (!isset(Store::fields()[$k])) continue;
+                unset($t[$k]);
                 $v = trim(str_replace("\r\n", "\n", (string)($_POST['t'][$k] ?? '')));
                 // varsayılanla aynıysa kaydetme: sonradan ayar dosyası değişirse o geçerli olsun
                 if ($v !== '' && $v !== trim(Store::defaultText(App::$siteDefaults, $k))) $t[$k] = $v;
             }
             Store::put('metinler', $t);
-            $go('b=metinler', 'Yazılar kaydedildi.');
+            $go('b=' . ($P('back') === 'hakkimizda' ? 'hakkimizda' : 'metinler'), 'Yazılar kaydedildi.');
         }
         // --- Videolar ---
         $rules = Products::videoRules();
@@ -140,7 +142,7 @@ if ($in && $post) {
     }
 }
 
-$tabs = ['urunler' => 'Ürünler', 'ekle' => 'Ürün ekle', 'metinler' => 'Sayfa yazıları', 'videolar' => 'Videolar', 'guncelle' => 'Ürünleri güncelle'];
+$tabs = ['urunler' => 'Ürünler', 'ekle' => 'Ürün ekle', 'metinler' => 'Sayfa yazıları', 'hakkimizda' => 'Hakkımızda', 'videolar' => 'Videolar', 'guncelle' => 'Ürünleri güncelle'];
 $catOptions = function (string $sel) { $o = ''; foreach (Catalog::CATEGORIES as $k => $l) $o .= '<option value="' . $k . '"' . ($k === $sel ? ' selected' : '') . '>' . e($l) . '</option>'; return $o; };
 ?><!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>Yönetim · <?= e(App::$site['domain']) ?></title><link rel="stylesheet" href="/assets/css/style.css">
@@ -229,11 +231,11 @@ table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{padding:8px;bor
     <span></span><button class="btn" name="add_product" value="1">Ekle</button>
   </form>
 
-<?php elseif ($tab === 'metinler'): ?>
-  <h2>Sayfa yazıları</h2>
-  <p class="muted">Kutuyu boşaltırsanız varsayılan yazı geri gelir.</p>
-  <form method="post" class="f"><?= $csrf ?>
-    <?php foreach (Store::TEXTS as $k => [$label, $rows]): $v = Store::textValue(App::$siteDefaults, $k); ?>
+<?php elseif ($tab === 'metinler' || $tab === 'hakkimizda'): $about = $tab === 'hakkimizda'; ?>
+  <h2><?= $about ? 'Hakkımızda sayfası' : 'Sayfa yazıları' ?></h2>
+  <p class="muted">Kutuyu boşaltırsanız varsayılan yazı geri gelir.<?php if ($about): ?> <a href="/hakkimizda" target="_blank">Sayfayı gör ↗</a><?php endif; ?></p>
+  <form method="post" class="f"><?= $csrf ?><input type="hidden" name="back" value="<?= $tab ?>">
+    <?php foreach ($about ? Store::ABOUT : Store::TEXTS as $k => [$label, $rows]): $v = Store::textValue(App::$siteDefaults, $k); ?>
       <label><?= e($label) ?></label>
       <?php if ($rows > 1): ?><textarea name="t[<?= $k ?>]" rows="<?= $rows ?>"><?= e($v) ?></textarea>
       <?php else: ?><input name="t[<?= $k ?>]" value="<?= e($v) ?>"><?php endif; ?>
