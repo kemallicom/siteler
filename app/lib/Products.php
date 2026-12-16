@@ -16,14 +16,28 @@ final class Products
         return is_file($f) ? (json_decode((string)file_get_contents($f), true) ?: []) : [];
     }
 
-    public static function all(): array
+    /** Tüm ürünler: licomprint'ten gelenler + elle eklenenler, panel düzenlemeleri uygulanmış. */
+    public static function all(bool $withHidden = false): array
     {
         if (self::$all === null) {
-            self::$all = self::json('products.json');
-            uasort(self::$all, fn($a, $b) => strnatcasecmp($a['name'], $b['name']));
+            $list = self::json('products.json');
+            foreach (Store::get('elle-urunler') as $code => $p) $list[$code] = $p + ['manual' => true];
+            foreach (Store::get('urun-duzenleme') as $code => $ed) {
+                if (!isset($list[$code])) continue;
+                foreach (['name', 'image', 'models'] as $k) if (($ed[$k] ?? '') !== '') $list[$code][$k] = $ed[$k];
+                if (isset($ed['category']) && isset(Catalog::CATEGORIES[$ed['category']])) $list[$code]['category'] = $ed['category'];
+                $list[$code]['hidden'] = !empty($ed['hidden']);
+            }
+            uasort($list, fn($a, $b) => strnatcasecmp($a['name'], $b['name']));
+            self::$all = $list;
         }
-        return self::$all;
+        return $withHidden ? self::$all : array_filter(self::$all, fn($p) => empty($p['hidden']));
     }
+
+    public static function byCode(string $code): ?array { return self::all(true)[$code] ?? null; }
+
+    /** Panel değişikliğinden sonra önbelleği boşalt */
+    public static function reset(): void { self::$all = self::$desc = self::$videos = null; }
 
     public static function bySlug(string $slug): ?array
     {
@@ -53,7 +67,11 @@ final class Products
 
     public static function description(array $p): string
     {
-        self::$desc ??= self::json('descriptions.json');
+        if (self::$desc === null) {
+            self::$desc = self::json('descriptions.json');
+            foreach (Store::get('elle-urunler') as $code => $m) if (($m['description'] ?? '') !== '') self::$desc[$code] = $m['description'];
+            foreach (Store::get('urun-duzenleme') as $code => $ed) if (($ed['description'] ?? '') !== '') self::$desc[$code] = $ed['description'];
+        }
         return self::$desc[$p['code']] ?? '';
     }
 
@@ -126,6 +144,6 @@ final class Products
     /** Ürün licomprint'te varsa ürün sayfası, yoksa licomprint ana sayfası */
     public static function shopUrl(array $p): string
     {
-        return ($p['on_shop'] && $p['shop_url']) ? $p['shop_url'] : App::$site['shop'];
+        return (!empty($p['on_shop']) && !empty($p['shop_url'])) ? $p['shop_url'] : App::$site['shop'];
     }
 }

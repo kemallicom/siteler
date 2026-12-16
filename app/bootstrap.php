@@ -10,12 +10,16 @@ function shop_link(string $url, string $content = ''): string { return $url; }
 
 require __DIR__ . '/lib/Catalog.php';
 require __DIR__ . '/lib/Products.php';
+require __DIR__ . '/lib/Store.php';
+require __DIR__ . '/lib/Feed.php';
+require __DIR__ . '/lib/Importer.php';
 
 function url(string $path = ''): string { return '/' . ltrim($path, '/'); }
 
 final class App
 {
     public static array $site = [];
+    public static array $siteDefaults = []; // panel düzenlemeleri uygulanmadan önceki ayarlar
     public static array $local = [];
     public static string $path = '/';
 
@@ -30,6 +34,8 @@ final class App
             self::$local = is_array($r) ? $r : [];
         }
         self::$site  = self::loadSite();
+        self::$siteDefaults = self::$site;
+        self::$site = Store::applyTexts(self::$site);
 
         $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
         self::$path = rtrim($path, '/') ?: '/';

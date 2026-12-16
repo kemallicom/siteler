@@ -29,7 +29,7 @@ $wa = 'https://wa.me/' . $site['whatsapp'] . '?text=' . rawurlencode('Merhaba, s
     'telephone' => $site['phone'],
     'email' => $site['email'],
     'address' => ['@type' => 'PostalAddress', 'streetAddress' => $site['address'], 'addressCountry' => 'TR'],
-    'openingHours' => $site['hours'],
+    'openingHours' => $site['hours_schema'] ?? $site['hours'],
 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
 </head>
 <body>

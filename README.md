@@ -25,6 +25,16 @@ Tarayıcıda http://localhost:8000
   - `data/` (cron ürün verisi) ve `storage/` (videolar, form kayıtları) korunur.
 - Gizli ayarlar: `/home/xeroxkir/licom-app/config/local.php` (local.example.php'den kopyalanır, Git'e girmez).
 
+## Yönetim paneli (/yonetim)
+Şifre: `config/local.php` > `admin_password`. Sekmeler:
+- **Ürünler**: ad, kategori, modeller, açıklama, resim (yükleme veya adres), sitede gizleme.
+- **Ürün ekle**: licomprint'te olmayan ürünü yalnızca bu siteye ekler.
+- **Sayfa yazıları**: telefon, adres, çalışma saatleri, ana sayfa, hakkımızda, hizmetler, SSS.
+- **Videolar**: YouTube videosunu ürüne / modele / kategoriye atama.
+- **Ürünleri güncelle**: licomprint ürün listesini hemen çeker (cron'un yaptığı iş).
+Panel değişiklikleri `storage/<site>/*.json` dosyalarında, yüklenen resimler alan adı klasöründeki
+`uploads/` içinde durur. Git'e girmez; dağıtım ve günlük güncelleme bunları ezmez.
+
 ## Ürünler (licomprint.com.tr'den)
     php tools/import.php xeroxtoneri.com.tr urunler.xlsx      # Qukasoft Excel dışa aktarımı
     php tools/import.php xeroxtoneri.com.tr https://www.licomprint.com.tr/gmerchant.xml   # Google Merchant XML (resimli)
