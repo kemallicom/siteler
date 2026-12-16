@@ -117,3 +117,7 @@ nav a.active,nav a:hover{color:var(--brand)}
 .small{font-size:.85rem}
 .lp-logo{display:block;margin-top:18px}.lp-logo img{max-width:180px;height:auto}
 .footer .lp-logo.light{background:#fff;border-radius:8px;padding:8px 10px;display:inline-block;margin:0 0 12px}
+/* Ürün resmi büyüteci: fareyle üzerine gelince 2,5 kat yakınlaştırır (dokunmatikte dokununca) */
+.pimage .thumb img{transition:transform .15s ease-out;transform-origin:center}
+.pimage .thumb.zoom{cursor:zoom-in}
+.pimage .thumb.zoom.on img{transform:scale(2.5);cursor:zoom-out}

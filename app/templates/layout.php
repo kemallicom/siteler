@@ -18,7 +18,7 @@ $wa = 'https://wa.me/' . $site['whatsapp'] . '?text=' . rawurlencode('Merhaba, s
 <meta property="og:url" content="<?= e($canonical) ?>">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="tr_TR">
-<link rel="stylesheet" href="/assets/css/style.css?v=1">
+<link rel="stylesheet" href="/assets/css/style.css?v=2">
 <style>:root{--brand:<?= e($site['color']) ?>}</style>
 <script type="application/ld+json"><?= json_encode([
     '@context' => 'https://schema.org',
@@ -55,5 +55,19 @@ $wa = 'https://wa.me/' . $site['whatsapp'] . '?text=' . rawurlencode('Merhaba, s
   <div><h4>Online satış</h4><a class="lp-logo light" href="<?= e($site['shop']) ?>" target="_blank"><img src="/assets/img/licomprint-logo.png" alt="Licomprint" width="180"></a><p>Orijinal ürün ve sarf malzemeleri:</p><?php if (!empty($site['youtube_channel'])): ?><a href="<?= e($site['youtube_channel']) ?>" target="_blank" rel="noopener">▶ YouTube kanalımız</a><?php endif; ?><a class="btn btn-shop" href="<?= e(shop_link($site['shop'], 'footer')) ?>" target="_blank" rel="noopener">licomprint.com.tr ↗</a></div>
 </div><div class="wrap copy">© <?= date('Y') ?> <?= e($site['company']) ?> · <?= e($site['domain']) ?><br><small>Xerox, Xerox Corporation'ın tescilli markasıdır.</small></div></footer>
 <a class="wa" href="<?= e($wa) ?>" target="_blank" rel="noopener" aria-label="WhatsApp">WhatsApp</a>
+<script>
+// Ürün resmi büyüteci
+document.querySelectorAll('.pimage .thumb').forEach(function (t) {
+  var img = t.querySelector('img'); if (!img) return;
+  t.classList.add('zoom');
+  function at(e) { var r = t.getBoundingClientRect(), p = e.touches ? e.touches[0] : e;
+    img.style.transformOrigin = ((p.clientX - r.left) / r.width * 100) + '% ' + ((p.clientY - r.top) / r.height * 100) + '%'; }
+  t.addEventListener('mouseenter', function (e) { at(e); t.classList.add('on'); });
+  t.addEventListener('mousemove', at);
+  t.addEventListener('mouseleave', function () { t.classList.remove('on'); });
+  t.addEventListener('touchstart', function (e) { at(e); t.classList.toggle('on'); }, {passive: true});
+  t.addEventListener('touchmove', function (e) { if (t.classList.contains('on')) { at(e); e.preventDefault(); } }, {passive: false});
+});
+</script>
 </body>
 </html>
