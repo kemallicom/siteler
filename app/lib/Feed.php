@@ -12,9 +12,21 @@ final class Feed
     public static function load(string $source): array
     {
         if (preg_match('#^https?://#i', $source)) {
-            $ctx = stream_context_create(['http' => ['timeout' => 60, 'user_agent' => 'licom-sites-import']]);
-            $data = @file_get_contents($source, false, $ctx);
-            if ($data === false) throw new RuntimeException("Kaynak indirilemedi: $source");
+            $data = false; $why = '';
+            if (function_exists('curl_init')) {
+                $ch = curl_init($source);
+                curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_TIMEOUT => 120,
+                    CURLOPT_CONNECTTIMEOUT => 20, CURLOPT_USERAGENT => 'licom-sites-import', CURLOPT_ENCODING => '']);
+                $data = curl_exec($ch);
+                $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+                if ($data === false || $code >= 400) { $why = curl_error($ch) ?: "HTTP $code"; $data = false; }
+                curl_close($ch);
+            }
+            if ($data === false && ini_get('allow_url_fopen')) {
+                $ctx = stream_context_create(['http' => ['timeout' => 120, 'user_agent' => 'licom-sites-import']]);
+                $data = @file_get_contents($source, false, $ctx);
+            }
+            if ($data === false || $data === '') throw new RuntimeException("Ürün listesi indirilemedi ($source)" . ($why ? ": $why" : '') . '. Sunucunun dış bağlantısı kapalı olabilir; hosting firmasına sorun.');
             return self::fromXml($data);
         }
         if (!is_file($source)) throw new RuntimeException("Dosya yok: $source");

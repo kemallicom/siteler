@@ -278,8 +278,8 @@ table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{padding:8px;bor
   <p>Ürün adları, linkleri ve resimleri licomprint.com.tr'nin ürün listesinden çekilir. Bu iş her gece otomatik de çalışır.
      Sizin panelden yaptığınız değişiklikler korunur.</p>
   <p class="muted">Son güncelleme: <?= e($last) ?> · <?= count($all) ?> ürün, <?= $withImg ?> tanesi resimli.</p>
-  <form method="post" onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').textContent='Güncelleniyor, bekleyin...'"><?= $csrf ?>
-    <button class="btn" name="import" value="1">Ürünleri şimdi güncelle</button></form>
+  <form method="post" onsubmit="var b=this.querySelector('button');setTimeout(function(){b.disabled=true;b.textContent='Güncelleniyor, bekleyin...'},0)"><?= $csrf ?>
+    <input type="hidden" name="import" value="1"><button class="btn">Ürünleri şimdi güncelle</button></form>
   <?php if ($warn !== ''): ?><h3>Uyarılar</h3><pre style="white-space:pre-wrap;font-size:.85rem"><?= e($warn) ?></pre><?php endif; ?>
 
 <?php else: ?><p>Sayfa bulunamadı. <a href="/yonetim">Yönetime dön</a></p><?php endif; ?>
