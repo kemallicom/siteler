@@ -128,8 +128,53 @@ final class Catalog
             "Hangi parçaya ihtiyacınız olduğundan emin değilseniz cihazınızın modelini bize iletin; doğru ürünü birlikte belirleyelim.",
         ], 7);
 
+        if (($site['desc_style'] ?? '') === 'servis') return self::describeService($p, $site, $type, $m);
+
         $text = $intro . ' ' . $pick($why, 3) . ' ' . $service;
         if ($old) $text .= " Bu ürün eski $old kodunun yerine geçer; eski kodla arama yapıyorsanız da doğru üründesiniz.";
+        return $text;
+    }
+
+    /**
+     * Servis sitesi metni: arıza belirtisi, değişim ve bakım odaklı. Satış/toner sitelerindeki
+     * metinle aynı cümleleri kullanmaz (kopya içerik olmasın diye); seçimler alan adıyla da tuzlanır.
+     */
+    private static function describeService(array $p, array $site, string $type, string $m): string
+    {
+        $code = $p['code']; $brand = $site['brand']; $old = $p['old_code'];
+        $pick = fn(array $a, int $salt = 0) => $a[(crc32($code . $site['domain']) + $salt) % count($a)];
+        $cat = $p['category'];
+
+        $intro = $pick([
+            "$m cihazlarında servis sırasında en sık değiştirdiğimiz parçalardan biri olan $code, orijinal $brand $type olarak teknisyenlerimiz tarafından kullanılır.",
+            "Teknik servisimiz $m modellerinde $type değişimi gerektiğinde $code parça numaralı orijinal $brand ürününü kullanır.",
+            "$code, $m serisi cihazların bakımında kullanılan orijinal $brand $type ürünüdür.",
+        ]);
+
+        $symptom = $pick([
+            'toner'      => ['Çıktılar soluklaşıyor ya da cihaz "toner az" uyarısı veriyorsa önce toner seviyesini ve drum durumunu kontrol ediyoruz; sorun tonerden kaynaklanıyorsa değişim birkaç dakikada tamamlanır.',
+                             'Baskıda açık renkli şeritler veya boşluklar görülmesi çoğu zaman tonerin bittiğini gösterir; servis ziyaretinde cihazın sayaçlarını okuyup diğer sarfların ömrünü de raporluyoruz.'],
+            'drum'       => ['Belirli aralıklarla tekrar eden noktalar veya gri arka plan görüyorsanız drum ömrü dolmuş olabilir; servis ziyaretinde drum sayacını okuyup değişim gerekip gerekmediğini netleştiriyoruz.',
+                             'Drum değişiminden sonra cihazın görüntü kalibrasyonunu yapıyor, test sayfasıyla baskı kalitesini sizinle birlikte kontrol ediyoruz.'],
+            'fuser'      => ['Fuser arızası genellikle kâğıt sıkışması, buruşan çıktı veya ısınma hata kodlarıyla kendini gösterir; arıza kaydını aldıktan sonra cihazı yerinde test edip değişimi aynı ziyarette yapabiliyoruz.',
+                             'Toner elle silindiğinde kâğıttan kalkıyorsa sabitleme yapılmıyor demektir; fuser değişimini sıcak parçaların güvenli sökülmesi için yetkili teknisyenlerimiz yapar.'],
+            'transfer'   => ['Renk kayması, soluk bölgeler veya transfer hata kodlarında belt ve roller birlikte kontrol edilir; gerekirse parça değişiminin ardından renk ayarı yapılır.',
+                             'Transfer parçası yıprandığında renkli çıktılarda leke ve kayma oluşur; değişimden sonra cihazın renk kaydı ayarlarını yeniden yapıyoruz.'],
+            'developer'  => ['Baskı yoğunluğunda dalgalanma ya da renk tonunda sapma developer kaynaklı olabilir; servisimiz parçayı değiştirip yoğunluk ayarını yeniler.'],
+            'atik-toner' => ['Cihaz "atık toner kutusu dolu" uyarısıyla durduysa kutunun değişimi sırasında çevresindeki toner birikintisini de temizliyoruz.'],
+            'yedek-parca'=> ['Bu parçanın değişimi cihazın sökülmesini gerektirebilir; arıza tespiti yapıldıktan sonra montajı yetkili teknisyenlerimiz yapar.',
+                             'Doğru parçanın seçilmesi için cihazın seri numarası ve hata kodu önemlidir; servis kaydı açarken bu bilgileri bize iletin.'],
+            'makineler'  => ['Cihazın kurulumunu, ağ ve tarama ayarlarını yapıyor, kullanıcılarınıza kısa bir eğitim veriyoruz; periyodik bakım sözleşmesiyle de destek sunuyoruz.'],
+        ][$cat] ?? ['Değişim ve montaj işlemleri yetkili teknisyenlerimiz tarafından yapılır.'], 3);
+
+        $close = $pick([
+            'İstanbul ve çevresinde yerinde servis veriyoruz; cihaz modelini ve arızayı iletmeniz yeterli.',
+            'Servis kaydı açmak için bizi arayabilir veya WhatsApp\'tan cihaz modelini ve hata kodunu yazabilirsiniz.',
+            'Bakım sözleşmeli müşterilerimizde bu parçanın değişimi öncelikli olarak planlanır.',
+        ], 7);
+
+        $text = "$intro $symptom $close";
+        if ($old) $text .= " Eski parça numarası $old olan cihazlarda da bu parça kullanılır.";
         return $text;
     }
 }

@@ -17,6 +17,9 @@ return [
     'youtube_channel' => 'https://www.youtube.com/@licomprint',
 
     // licomprint ürün listesinden bu siteye alınacak ürünler
+    // Ürün açıklamaları servis bakış açısıyla üretilir (xeroxtoneri.com.tr ile aynı metin olmasın)
+    'desc_style' => 'servis',
+
     'product_filter' => ['name_regex' => '/\\bxerox\\b/iu'],
     'color'    => '#c8102e',
     'meta_description' => 'Xerox yazıcı ve fotokopi makineleri için yetkili teknik servis, bakım, onarım, orijinal toner ve sarf malzemesi satışı. İstanbul ve çevresinde yerinde servis.',
