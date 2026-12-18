@@ -1,7 +1,7 @@
 # cPanel > Git Version Control > "Deploy HEAD Commit" ile çalışır.
 # Ayrıntılar ve hedef klasörler: tools/deploy.sh
 #   Uygulama  -> /home/xeroxkir/licom-app
-#   Web sitesi -> /home/xeroxkir/xeroxtoneri.com.tr  (public_html'e dokunmaz)
+#   Web siteleri -> /home/xeroxkir/<alanadi> (xeroxtoneri.com.tr, xerox-servis.com; public_html'e dokunmaz)
 # Gizli ayarlar /home/xeroxkir/licom-app/config/local.php dosyasındadır, Git'te yoktur.
 ---
 deployment:

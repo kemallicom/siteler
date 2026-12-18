@@ -20,7 +20,8 @@ Tarayıcıda http://localhost:8000
 - Git Version Control > Manage > Pull or Deploy > "Update from Remote", sonra "Deploy HEAD Commit".
 - Deploy, `tools/deploy.sh` betiğini çalıştırır:
   - uygulama -> `/home/xeroxkir/licom-app` (web'e açık değil, cron buradan çalışır)
-  - `public/` içeriği -> `/home/xeroxkir/xeroxtoneri.com.tr` (alan adının belge kökü). public_html'e dokunmaz.
+  - `public/` içeriği -> her site için `/home/xeroxkir/<alanadi>` (tools/deploy.sh > SITES). public_html'e dokunmaz.
+  - Yeni site: config/sites/<alanadi>.php + deploy.sh SITES listesine ekle + cron satırı.
   - İlk dağıtımda o klasördeki eski dosyalar `/home/xeroxkir/yedek/` altına taşınır (.well-known ve cgi-bin kalır).
   - `data/` (cron ürün verisi) ve `storage/` (videolar, form kayıtları) korunur.
 - Gizli ayarlar: `/home/xeroxkir/licom-app/config/local.php` (local.example.php'den kopyalanır, Git'e girmez).
@@ -43,6 +44,8 @@ Panel değişiklikleri `storage/<site>/*.json` dosyalarında, yüklenen resimler
   Ürün licomprint'ten kalkarsa sayfa kalır, link licomprint ana sayfasına döner.
 - Her siteye özel açıklama yalnızca ilk aktarımda üretilir: `data/sites/<site>/descriptions.json`
   dosyasından elle düzenlenebilir, sonraki aktarımlar üzerine yazmaz.
+  Site ayarındaki `desc_style` metnin bakış açısını seçer (`servis`: xerox-servis.com). Açıklamaları
+  sunucuda yeniden yazdırmak için `data/sites/<site>/aciklama-surumu.txt` içeriğini değiştirip Deploy edin.
 - Video: siteye `/yonetim` adresinden şifreyle girip YouTube linkini bir ürün koduna,
   bir modele (örn. VersaLink B7030) veya bir kategoriye atayın. Şifre: config/local.php > admin_password.
 - Kod uyuşmazlıkları `data/sites/<site>/uyarilar.txt` dosyasına yazılır.
