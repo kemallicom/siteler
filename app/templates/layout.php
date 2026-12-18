@@ -4,7 +4,7 @@ $pageTitle = isset($title) && $title ? "$title | {$site['tagline']}" : "{$site['
 $desc = $description ?? $site['meta_description'];
 $canonical = 'https://' . $site['domain'] . (App::$path === '/' ? '/' : App::$path);
 $nav = ['/' => 'Ana Sayfa', '/hizmetler' => 'Hizmetler', '/urunler' => 'Ürünler', '/hakkimizda' => 'Hakkımızda', '/iletisim' => 'İletişim'];
-$wa = 'https://wa.me/' . $site['whatsapp'] . '?text=' . rawurlencode('Merhaba, servis kaydı açmak istiyorum.');
+$wa = 'https://wa.me/' . $site['whatsapp'] . '?text=' . rawurlencode($site['whatsapp_text'] ?? 'Merhaba, servis kaydı açmak istiyorum.');
 ?><!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -56,7 +56,7 @@ $wa = 'https://wa.me/' . $site['whatsapp'] . '?text=' . rawurlencode('Merhaba, s
   <div><h4>Sayfalar</h4><?php foreach ($nav as $href => $label): ?><a href="<?= $href ?>"><?= e($label) ?></a><?php endforeach; ?></div>
   <div><h4>Diğer markalarımız</h4><?php foreach ($site['sister_sites'] as $s): ?><a href="<?= e($s['url']) ?>" target="_blank" rel="noopener"><?= e($s['title']) ?></a><?php endforeach; ?></div>
   <div><h4>Online satış</h4><a class="lp-logo light" href="<?= e($site['shop']) ?>" target="_blank"><img src="/assets/img/licomprint-logo.png" alt="Licomprint" width="180"></a><p>Orijinal ürün ve sarf malzemeleri:</p><?php if (!empty($site['youtube_channel'])): ?><a href="<?= e($site['youtube_channel']) ?>" target="_blank" rel="noopener">▶ YouTube kanalımız</a><?php endif; ?><a class="btn btn-shop" href="<?= e(shop_link($site['shop'], 'footer')) ?>" target="_blank" rel="noopener">licomprint.com.tr ↗</a></div>
-</div><div class="wrap copy">© <?= date('Y') ?> <?= e($site['company']) ?> · <?= e($site['domain']) ?><br><small>Xerox, Xerox Corporation'ın tescilli markasıdır.</small></div></footer>
+</div><div class="wrap copy">© <?= date('Y') ?> <?= e($site['company']) ?> · <?= e($site['domain']) ?><br><small><?= e($site['trademark'] ?? "Xerox, Xerox Corporation'ın tescilli markasıdır.") ?></small></div></footer>
 <a class="wa" href="<?= e($wa) ?>" target="_blank" rel="noopener" aria-label="WhatsApp">WhatsApp</a>
 <script>
 // Ürün resmi büyüteci

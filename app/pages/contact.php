@@ -13,13 +13,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $to = App::$local['mail_to'] ?? $site['email'];
         $headers = 'From: ' . (App::$local['mail_from'] ?? "no-reply@{$site['domain']}") . "\r\nContent-Type: text/plain; charset=UTF-8";
         if (filter_var($form['email'], FILTER_VALIDATE_EMAIL)) $headers .= "\r\nReply-To: {$form['email']}";
-        @mail($to, '=?UTF-8?B?' . base64_encode("Servis talebi - {$site['domain']}") . '?=', $body, $headers);
+        @mail($to, '=?UTF-8?B?' . base64_encode(($site['mail_subject'] ?? 'Servis talebi') . " - {$site['domain']}") . '?=', $body, $headers);
         @file_put_contents(ROOT . '/storage/messages.log', $body . str_repeat('-', 40) . "\n", FILE_APPEND | LOCK_EX);
     }
     if (!$errors) { $sent = true; }
 }
 ?>
-<section class="page-head"><div class="wrap"><h1>İletişim ve servis kaydı</h1><p>Cihaz modelini ve sorunu yazın, aynı gün dönüş yapalım.</p></div></section>
+<section class="page-head"><div class="wrap"><h1><?= e($site['contact_title'] ?? 'İletişim ve servis kaydı') ?></h1><p><?= e($site['contact_lead'] ?? 'Cihaz modelini ve sorunu yazın, aynı gün dönüş yapalım.') ?></p></div></section>
 <section class="wrap section contact">
   <div>
     <?php if ($sent): ?>
@@ -32,7 +32,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
           <label>Telefon<input name="phone" type="tel" value="<?= e($form['phone']) ?>"></label>
           <label>E-posta<input name="email" type="email" value="<?= e($form['email']) ?>"></label>
         </div>
-        <label>Cihaz modeli<input name="model" placeholder="Örn. Xerox VersaLink C405" value="<?= e($form['model']) ?>"></label>
+        <label>Cihaz modeli<input name="model" placeholder="Örn. <?= e($site['model_example'] ?? 'Xerox VersaLink C405') ?>" value="<?= e($form['model']) ?>"></label>
         <label>Talebiniz<textarea name="message" rows="5" required><?= e($form['message']) ?></textarea></label>
         <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off">
         <input type="hidden" name="t" value="<?= time() ?>">

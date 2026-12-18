@@ -39,7 +39,10 @@ final class Importer
             if ($shopUrl !== '' && !preg_match('#^https?://#', $shopUrl)) $shopUrl = rtrim($site['shop'], '/') . '/' . ltrim($shopUrl, '/');
 
             // Ürün adındaki parça numarası esas alınır (licomprint'te bazı stok kodları hatalı/çift)
-            if (preg_match('/\b(\d{3}[A-Z]\d{5})\b/i', $name, $mm)) $code = strtoupper($mm[1]);
+            $hp = ($site['parser'] ?? '') === 'hp';
+            if ($hp) $feedCode = (string)preg_replace('/[\s\x{a0}]+/u', '', $feedCode); // Qukasoft MPN'inde görünmez boşluk var
+            if ($hp && ($hc = Catalog::hpCode($name))) $code = $hc;
+            elseif (!$hp && preg_match('/\b(\d{3}[A-Z]\d{5})\b/i', $name, $mm)) $code = strtoupper($mm[1]);
             elseif (isset($existing[$feedCode])) $code = $feedCode;
             else $code = $byUrl[self::normUrl($shopUrl)] ?? $byName[mb_strtolower($name)]
                 ?? $byBarcode[preg_replace('/\D/', '', $feedCode)] ?? $byBarcode[preg_replace('/\D/', '', (string)($r['GTIN'] ?? ''))] ?? $feedCode;
@@ -54,11 +57,7 @@ final class Importer
                 'code'     => $code,
                 'name'     => $name,
                 'slug'     => $existing[$code]['slug'] ?? Catalog::slug($name), // adres değişmesin
-                'category' => Catalog::category($name),
-                'color'    => Catalog::color($name),
-                'capacity' => Catalog::capacity($name),
-                'old_code' => Catalog::oldCode($name),
-                'models'   => Catalog::models($name, $code),
+            ] + Catalog::parse($name, $code, $site) + [
                 'barcode'  => $r['URETICIKODU'] ?? ($r['BARKODNO'] ?? ($r['GTIN'] ?? ($existing[$code]['barcode'] ?? ''))),
                 'image'    => $image,
                 'shop_url' => $shopUrl !== '' ? $shopUrl : ($existing[$code]['shop_url'] ?? ''),

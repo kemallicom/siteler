@@ -8,12 +8,12 @@ $canon = 'https://' . $site['domain'] . '/urun/' . $p['slug'];
      'brand' => ['@type' => 'Brand', 'name' => $site['brand']], 'url' => $canon] + (!empty($p['image']) ? ['image' => $p['image']] : []),
     ['@type' => 'BreadcrumbList', 'itemListElement' => [
       ['@type' => 'ListItem', 'position' => 1, 'name' => 'Ürünler', 'item' => 'https://' . $site['domain'] . '/urunler'],
-      ['@type' => 'ListItem', 'position' => 2, 'name' => Catalog::CATEGORIES[$p['category']], 'item' => 'https://' . $site['domain'] . '/urunler/' . $p['category']],
+      ['@type' => 'ListItem', 'position' => 2, 'name' => Catalog::label($p['category']), 'item' => 'https://' . $site['domain'] . '/urunler/' . $p['category']],
       ['@type' => 'ListItem', 'position' => 3, 'name' => $p['name']],
     ]],
   ]], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
 <section class="wrap section product-page">
-  <nav class="crumbs"><a href="/">Ana Sayfa</a> › <a href="/urunler">Ürünler</a> › <a href="/urunler/<?= $p['category'] ?>"><?= e(Catalog::CATEGORIES[$p['category']]) ?></a></nav>
+  <nav class="crumbs"><a href="/">Ana Sayfa</a> › <a href="/urunler">Ürünler</a> › <a href="/urunler/<?= $p['category'] ?>"><?= e(Catalog::label($p['category'])) ?></a></nav>
   <div class="pgrid">
     <div class="pimage"><?php require __DIR__ . '/_thumb.php'; ?></div>
     <div>
@@ -21,8 +21,9 @@ $canon = 'https://' . $site['domain'] . '/urun/' . $p['slug'];
       <table class="specs">
         <tr><th>Parça numarası</th><td><?= e($p['code']) ?></td></tr>
         <?php if ($p['old_code']): ?><tr><th>Eski kod</th><td><?= e($p['old_code']) ?></td></tr><?php endif; ?>
-        <?php if ($p['models']): ?><tr><th>Uyumlu modeller</th><td><?= e($p['models']) ?></td></tr><?php endif; ?>
+        <?php if ($p['models']): ?><tr><th><?= e($site['models_label'] ?? 'Uyumlu modeller') ?></th><td><?= e($p['models']) ?></td></tr><?php endif; ?>
         <?php if ($p['color']): ?><tr><th>Renk</th><td><?= e(ucfirst($p['color'])) ?></td></tr><?php endif; ?>
+        <?php if (!empty($p['yield'])): ?><tr><th><?= str_ends_with($p['yield'], 'ml') ? 'Hacim' : 'Sayfa verimi' ?></th><td>~<?= e($p['yield']) ?></td></tr><?php endif; ?>
         <?php if ($p['capacity']): ?><tr><th>Kapasite</th><td><?= e(ucfirst($p['capacity'])) ?></td></tr><?php endif; ?>
         <tr><th>Durum</th><td>Orijinal <?= e($site['brand']) ?> ürünü</td></tr>
       </table>
@@ -54,7 +55,7 @@ $canon = 'https://' . $site['domain'] . '/urun/' . $p['slug'];
   </div>
 
   <?php if ($rel = Products::related($p)): ?>
-    <h2>Aynı cihazlar için diğer ürünler</h2>
+    <h2><?= e($site['related_title'] ?? 'Aynı cihazlar için diğer ürünler') ?></h2>
     <div class="plist">
       <?php foreach ($rel as $p): ?>
         <a class="pitem" href="/urun/<?= e($p['slug']) ?>" title="<?= e($p['name']) ?>"><?php require __DIR__ . '/_thumb.php'; ?><span class="pcode"><?= e($p['code']) ?></span><span class="pname"><?= e($p['name']) ?></span></a>

@@ -7,7 +7,7 @@
 # İlk dağıtımda bir site klasöründe duran eski dosyalar $HOME/yedek/ altına taşınır.
 set -euo pipefail
 APPDIR="$HOME/licom-app"
-SITES="xeroxtoneri.com.tr xerox-servis.com"
+SITES="xeroxtoneri.com.tr xerox-servis.com hptoner.net.tr"
 
 mkdir -p "$APPDIR/storage" "$APPDIR/data"
 

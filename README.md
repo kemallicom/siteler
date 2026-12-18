@@ -44,10 +44,18 @@ Panel değişiklikleri `storage/<site>/*.json` dosyalarında, yüklenen resimler
   Ürün licomprint'ten kalkarsa sayfa kalır, link licomprint ana sayfasına döner.
 - Her siteye özel açıklama yalnızca ilk aktarımda üretilir: `data/sites/<site>/descriptions.json`
   dosyasından elle düzenlenebilir, sonraki aktarımlar üzerine yazmaz.
-  Site ayarındaki `desc_style` metnin bakış açısını seçer (`servis`: xerox-servis.com). Açıklamaları
+  Site ayarındaki `desc_style` metnin bakış açısını seçer (`servis`: xerox-servis.com, `hp`: hptoner.net.tr). Açıklamaları
   sunucuda yeniden yazdırmak için `data/sites/<site>/aciklama-surumu.txt` içeriğini değiştirip Deploy edin.
 - Video: siteye `/yonetim` adresinden şifreyle girip YouTube linkini bir ürün koduna,
   bir modele (örn. VersaLink B7030) veya bir kategoriye atayın. Şifre: config/local.php > admin_password.
 - Kod uyuşmazlıkları `data/sites/<site>/uyarilar.txt` dosyasına yazılır.
 - Canlı XML gelince cPanel > Cron İşleri'ne günlük komut eklenir:
   `/usr/local/bin/php /home/xeroxkir/licom-app/tools/import.php xeroxtoneri.com.tr https://www.licomprint.com.tr/gmerchant.xml`
+
+## HP sitesi (hptoner.net.tr)
+- `parser => 'hp'`: parça numarası (CF283X), kartuş numarası (83X / 305XL), renk ve sayfa verimi
+  HP ürün adından okunur. Kartuş numarası "Kartuş numarası" satırında gösterilir ve aramada kullanılır.
+- `desc_style => 'hp'`: Xerox sitelerindeki cümlelerden tamamen farklı açıklamalar.
+- Site ayarında metinler değiştirilebilir: `hero_facts`, `cta`, `category_labels`, `trademark`, `models_label` vb.
+  Ayarlanmayan sitelerde eski metinler aynen kalır.
+- HP için yetkili bayilik iddiası yoktur; alt bilgide "Bu site HP Inc. tarafından işletilmez" yazar.

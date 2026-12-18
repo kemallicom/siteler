@@ -8,16 +8,16 @@ $list = array_slice($list, ($page - 1) * $perPage, $perPage);
 $qs = fn($p) => '?' . http_build_query(array_filter(['q' => $q, 's' => $p > 1 ? $p : null]));
 ?>
 <section class="page-head"><div class="wrap">
-  <nav class="crumbs"><a href="/">Ana Sayfa</a> › <a href="/urunler">Ürünler</a><?= $cat ? ' › ' . e(Catalog::CATEGORIES[$cat]) : '' ?></nav>
-  <h1><?= e($cat ? $site['brand'] . ' ' . Catalog::CATEGORIES[$cat] : 'Orijinal ' . $site['brand'] . ' Ürünleri') ?></h1>
-  <p>Ürün koduyla, eski koduyla veya cihaz modelinizle arayabilirsiniz. Siparişler <strong>licomprint.com.tr</strong> üzerinden verilir.</p>
-  <form class="search" action="<?= e($cat ? "/urunler/$cat" : '/urunler') ?>"><input name="q" value="<?= e($q) ?>" placeholder="Örn. 106R03393, B7030, VersaLink C405"><button class="btn">Ara</button></form>
+  <nav class="crumbs"><a href="/">Ana Sayfa</a> › <a href="/urunler">Ürünler</a><?= $cat ? ' › ' . e(Catalog::label($cat)) : '' ?></nav>
+  <h1><?= e($cat ? $site['brand'] . ' ' . Catalog::label($cat) : 'Orijinal ' . $site['brand'] . ' Ürünleri') ?></h1>
+  <p><?= e($site['products_lead'] ?? 'Ürün koduyla, eski koduyla veya cihaz modelinizle arayabilirsiniz.') ?> Siparişler <strong>licomprint.com.tr</strong> üzerinden verilir.</p>
+  <form class="search" action="<?= e($cat ? "/urunler/$cat" : '/urunler') ?>"><input name="q" value="<?= e($q) ?>" placeholder="<?= e($site['search_example'] ?? 'Örn. 106R03393, B7030, VersaLink C405') ?>"><button class="btn">Ara</button></form>
 </div></section>
 <section class="wrap section catalog">
   <aside class="cats">
     <a href="/urunler"<?= !$cat ? ' class="active"' : '' ?>>Tümü <span><?= count(Products::all()) ?></span></a>
     <?php foreach ($counts as $k => $n): ?>
-      <a href="/urunler/<?= $k ?>"<?= $cat === $k ? ' class="active"' : '' ?>><?= e(Catalog::CATEGORIES[$k]) ?> <span><?= $n ?></span></a>
+      <a href="/urunler/<?= $k ?>"<?= $cat === $k ? ' class="active"' : '' ?>><?= e(Catalog::label($k)) ?> <span><?= $n ?></span></a>
     <?php endforeach; ?>
   </aside>
   <div>

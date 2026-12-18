@@ -88,14 +88,15 @@ if ($in && $post) {
             if ($name === '' || $code === '') throw new RuntimeException('Ürün adı ve ürün kodu gerekli.');
             if (!preg_match('/^[A-Z0-9._-]{2,40}$/', $code)) throw new RuntimeException('Ürün kodu yalnızca harf, rakam, nokta, tire içerebilir.');
             if (Products::byCode($code)) throw new RuntimeException("$code kodlu ürün zaten var.");
-            $cat = isset(Catalog::CATEGORIES[$P('category')]) ? $P('category') : Catalog::category($name);
-            $p = [
-                'code' => $code, 'name' => $name, 'slug' => Catalog::slug($name), 'category' => $cat,
-                'color' => Catalog::color($name), 'capacity' => Catalog::capacity($name), 'old_code' => Catalog::oldCode($name),
-                'models' => $P('models') !== '' ? $P('models') : Catalog::models($name, $code),
+            $parsed = Catalog::parse($name, $code, App::$site);
+            $cat = isset(Catalog::CATEGORIES[$P('category')]) ? $P('category') : $parsed['category'];
+            $p = ['code' => $code, 'name' => $name, 'slug' => Catalog::slug($name)] + $parsed;
+            $p = array_merge($p, [
+                'category' => $cat,
+                'models' => $P('models') !== '' ? $P('models') : $parsed['models'],
                 'barcode' => '', 'image' => $upload('image_file', $name) ?? $P('image'),
                 'shop_url' => $P('shop_url'), 'on_shop' => $P('shop_url') !== '', 'updated' => date('Y-m-d'),
-            ];
+            ]);
             foreach (Products::all(true) as $o) if ($o['slug'] === $p['slug']) $p['slug'] .= '-' . strtolower($code);
             $p['description'] = $P('description') !== '' ? $P('description') : Catalog::describe($p, App::$site);
             $all = Store::get('elle-urunler'); $all[$code] = $p; Store::put('elle-urunler', $all);
@@ -143,7 +144,7 @@ if ($in && $post) {
 }
 
 $tabs = ['urunler' => 'Ürünler', 'ekle' => 'Ürün ekle', 'metinler' => 'Sayfa yazıları', 'hakkimizda' => 'Hakkımızda', 'videolar' => 'Videolar', 'guncelle' => 'Ürünleri güncelle'];
-$catOptions = function (string $sel) { $o = ''; foreach (Catalog::CATEGORIES as $k => $l) $o .= '<option value="' . $k . '"' . ($k === $sel ? ' selected' : '') . '>' . e($l) . '</option>'; return $o; };
+$catOptions = function (string $sel) { $o = ''; foreach (Catalog::CATEGORIES as $k => $l) $o .= '<option value="' . $k . '"' . ($k === $sel ? ' selected' : '') . '>' . e(Catalog::label($k)) . '</option>'; return $o; };
 ?><!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>Yönetim · <?= e(App::$site['domain']) ?></title><link rel="stylesheet" href="/assets/css/style.css">
 <style>body{background:var(--bg)}.box{max-width:1040px;margin:30px auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:28px}
@@ -264,7 +265,7 @@ table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{padding:8px;bor
   <table><tr><th></th><th>Tür</th><th>Değer</th><th>Başlık</th><th>Ürün</th><th></th></tr>
   <?php foreach ($rules as $i => $r): ?>
     <tr><td><a href="https://youtu.be/<?= e($r['id']) ?>" target="_blank"><img class="thumb-yt" src="https://i.ytimg.com/vi/<?= e($r['id']) ?>/mqdefault.jpg" alt=""></a></td>
-      <td><?= e($typeLabel[$r['type']]) ?></td><td><?= e($r['type'] === 'kategori' ? Catalog::CATEGORIES[$r['value']] ?? $r['value'] : $r['value']) ?></td>
+      <td><?= e($typeLabel[$r['type']]) ?></td><td><?= e($r['type'] === 'kategori' ? Catalog::label($r['value']) : $r['value']) ?></td>
       <td><?= e($r['title']) ?></td><td><?= $count($r) ?></td>
       <td><form method="post"><?= $csrf ?><button class="del" name="del" value="<?= $i ?>" onclick="return confirm('Silinsin mi?')">Sil</button></form></td></tr>
   <?php endforeach; ?>

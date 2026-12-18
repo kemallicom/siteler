@@ -3,8 +3,8 @@
   <p class="lead">Tüm ürünleri online mağazamız <strong>licomprint.com.tr</strong> üzerinden güvenle sipariş edebilirsiniz.</p>
   <div class="catgrid">
     <?php foreach (Products::counts() as $k => $n): ?>
-      <a href="/urunler/<?= $k ?>"><?= e($site['brand'] . ' ' . Catalog::CATEGORIES[$k]) ?><span><?= $n ?> ürün</span></a>
+      <a href="/urunler/<?= $k ?>"><?= e($site['brand'] . ' ' . Catalog::label($k)) ?><span><?= $n ?> ürün</span></a>
     <?php endforeach; ?>
   </div>
-  <form class="search" action="/urunler"><input name="q" placeholder="Ürün kodu veya cihaz modeli ile arayın"><button class="btn">Ara</button></form>
+  <form class="search" action="/urunler"><input name="q" placeholder="<?= e($site['search_placeholder'] ?? 'Ürün kodu veya cihaz modeli ile arayın') ?>"><button class="btn">Ara</button></form>
 </div></section>

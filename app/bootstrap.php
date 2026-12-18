@@ -46,7 +46,7 @@ final class App
             if ($p) { self::render('product', ['p' => $p, 'title' => $p['name'], 'description' => Products::metaDescription($p)]); return; }
         }
         if (preg_match('#^/urunler/([a-z-]+)$#', self::$path, $m) && isset(Catalog::CATEGORIES[$m[1]])) {
-            self::render('products', ['cat' => $m[1], 'title' => Catalog::CATEGORIES[$m[1]] . ' - ' . self::$site['brand'], 'description' => null]);
+            self::render('products', ['cat' => $m[1], 'title' => Catalog::label($m[1]) . ' - ' . self::$site['brand'], 'description' => null]);
             return;
         }
         if (self::$path === '/yonetim') { require ROOT . '/app/pages/admin.php'; return; }

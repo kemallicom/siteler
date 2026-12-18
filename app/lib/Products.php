@@ -47,11 +47,11 @@ final class Products
 
     public static function byCategory(?string $cat, string $q = ''): array
     {
-        $q = mb_strtolower(trim($q));
+        $q = Catalog::fold(trim($q));
         return array_filter(self::all(), function ($p) use ($cat, $q) {
             if ($cat && $p['category'] !== $cat) return false;
             if ($q !== '') {
-                $hay = mb_strtolower($p['name'] . ' ' . $p['code'] . ' ' . ($p['old_code'] ?? ''));
+                $hay = Catalog::fold($p['name'] . ' ' . $p['code'] . ' ' . ($p['old_code'] ?? '') . ' ' . ($p['models'] ?? ''));
                 foreach (preg_split('/\s+/', $q) as $w) if (!str_contains($hay, $w)) return false;
             }
             return true;

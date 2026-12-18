@@ -10,9 +10,9 @@
     </div>
   </div>
   <ul class="hero-facts">
-    <li><strong>Yetkili</strong>servis ve satış</li>
-    <li><strong>Orijinal</strong>parça ve toner</li>
-    <li><strong>Yerinde</strong>servis desteği</li>
+    <?php foreach ($site['hero_facts'] ?? [['Yetkili', 'servis ve satış'], ['Orijinal', 'parça ve toner'], ['Yerinde', 'servis desteği']] as [$b, $t]): ?>
+    <li><strong><?= e($b) ?></strong><?= e($t) ?></li>
+    <?php endforeach; ?>
   </ul>
 </div></section>
 
@@ -34,8 +34,9 @@
   <?php endforeach; ?>
 </section>
 
+<?php [$ctaT, $ctaP, $ctaB] = $site['cta'] ?? ['Cihazınız mı arızalandı?', 'Modeli ve sorunu yazın, aynı gün size dönelim.', 'Servis kaydı aç']; ?>
 <section class="cta"><div class="wrap">
-  <h2>Cihazınız mı arızalandı?</h2>
-  <p>Modeli ve sorunu yazın, aynı gün size dönelim.</p>
-  <a class="btn" href="/iletisim">Servis kaydı aç</a>
+  <h2><?= e($ctaT) ?></h2>
+  <p><?= e($ctaP) ?></p>
+  <a class="btn" href="/iletisim"><?= e($ctaB) ?></a>
 </div></section>
